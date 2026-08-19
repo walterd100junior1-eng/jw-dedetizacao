@@ -3,33 +3,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JW Dedetização</title>
+
+<title>JW Dedetização - Ordem de Serviço</title>
+
 <style>
-body{font-family:Arial;margin:0;background:#f2f4f7}
-header{background:#1565c0;color:white;padding:20px}
-main{padding:15px}
-input,textarea,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box}
-button{background:#1565c0;color:white;border:0;border-radius:8px}
-textarea{height:120px}
+*{
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  margin:0;
+  background:#f2f4f7;
+  color:#222;
+}
+
+header{
+  background:#1565c0;
+  color:white;
+  padding:20px;
+}
+
+header h1{
+  margin:0 0 12px;
+  font-size:25px;
+}
+
+header p{
+  margin:7px 0;
+  font-size:15px;
+}
+
+main{
+  padding:15px;
+  max-width:700px;
+  margin:auto;
+}
+
+h2{
+  margin-top:8px;
+}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin-top:12px;
+}
+
+input,
+textarea,
+button{
+  width:100%;
+  padding:13px;
+  margin:6px 0;
+  font-size:16px;
+  border-radius:8px;
+  box-sizing:border-box;
+}
+
+input,
+textarea{
+  border:1px solid #bbb;
+  background:white;
+}
+
+textarea{
+  height:110px;
+  resize:vertical;
+}
+
+button{
+  background:#1565c0;
+  color:white;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:active{
+  opacity:.8;
+}
+
+.data{
+  background:#e9eef5;
+}
+
+.assinatura-box{
+  background:white;
+  border:2px solid #777;
+  border-radius:8px;
+  margin-top:8px;
+  overflow:hidden;
+}
+
+#assinatura{
+  width:100%;
+  height:200px;
+  display:block;
+  background:white;
+  touch-action:none;
+}
+
+.linha-assinatura{
+  border-top:1px solid #999;
+  margin:0 20px;
+}
+
+.limpar{
+  background:#777;
+}
+
+.salvar{
+  background:#1565c0;
+  font-size:18px;
+  padding:16px;
+  margin-top:20px;
+}
+
+.mensagem{
+  display:none;
+  padding:14px;
+  margin-top:15px;
+  background:#d4edda;
+  color:#155724;
+  border-radius:8px;
+  font-weight:bold;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>JW Dedetização</h1>
-<p>Jaboatão dos Guararapes - PE</p>
-<p>CNPJ: 27.353.809/0001-53</p>
-<p>WhatsApp: (81) 98412-6610</p>
+  <h1>JW Dedetização</h1>
+  <p>Jaboatão dos Guararapes - PE</p>
+  <p>CNPJ: 27.353.809/0001-53</p>
+  <p>WhatsApp: (81) 98412-6610</p>
 </header>
+
 <main>
+
 <h2>Ordem de Serviço</h2>
-<input placeholder="Nome do cliente">
-<input placeholder="CPF/CNPJ">
-<input placeholder="Telefone">
-<input placeholder="Endereço">
-<input placeholder="Tipo de serviço">
-<textarea placeholder="Descrição do serviço"></textarea>
-<textarea placeholder="Observações"></textarea>
-<button>Salvar serviço</button>
+
+<label>Data</label>
+<input type="date" id="data" class="data">
+
+<label>Nome do cliente</label>
+<input id="cliente" placeholder="Nome do cliente">
+
+<label>CPF/CNPJ</label>
+<input id="cpf" placeholder="CPF/CNPJ">
+
+<label>Telefone</label>
+<input id="telefone" placeholder="Telefone">
+
+<label>Endereço</label>
+<input id="endereco" placeholder="Endereço">
+
+<label>Tipo de serviço</label>
+<input id="tipo" placeholder="Ex.: Dedetização, Desratização, Cupim">
+
+<label>Descrição do serviço</label>
+<textarea id="descricao" placeholder="Descreva o serviço realizado"></textarea>
+
+<label>Observações</label>
+<textarea id="observacoes" placeholder="Observações"></textarea>
+
+<label>Assinatura do cliente</label>
+
+<div class="assinatura-box">
+  <canvas id="assinatura"></canvas>
+  <div class="linha-assinatura"></div>
+</div>
+
+<button type="button" class="limpar" onclick="limparAssinatura()">
+  Limpar assinatura
+</button>
+
+<button type="button" class="salvar" onclick="salvarServico()">
+  Salvar serviço
+</button>
+
+<div id="mensagem" class="mensagem">
+  Serviço salvo com sucesso!
+</div>
+
 </main>
+
+<script>
+
+const canvas = document.getElementById("assinatura");
+const ctx = canvas.getContext("2d");
+
+let desenhando = false;
+
+function ajustarCanvas(){
+
+  const largura = canvas.clientWidth;
+  const altura = 200;
+
+  const imagem = canvas.toDataURL();
+
+  canvas.width = largura;
+  canvas.height = altura;
+
+  ctx.lineWidth = 2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#000";
+
+}
+
+ajustarCanvas();
+
+window.addEventListener("resize", ajustarCanvas);
+
+function posicao(evento){
+
+  const rect = canvas.getBoundingClientRect();
+
+  if(evento.touches){
+    return {
+      x:evento.touches[0].clientX - rect.left,
+      y:evento.touches[0].clientY - rect.top
+    };
+  }
+
+  return {
+    x:evento.clientX - rect.left,
+    y:evento.clientY - rect.top
+  };
+}
+
+function iniciarDesenho(evento){
+
+  evento.preventDefault();
+
+  desenhando = true;
+
+  const p = posicao(evento);
+
+  ctx.beginPath();
+  ctx.moveTo(p.x,p.y);
+}
+
+function desenhar(evento){
+
+  if(!desenhando) return;
+
+  evento.preventDefault();
+
+  const p = posicao(evento);
+
+  ctx.lineTo(p.x,p.y);
+  ctx.stroke();
+}
+
+function pararDesenho(evento){
+
+  if(evento){
+    evento.preventDefault();
+  }
+
+  desenhando = false;
+  ctx.closePath();
+}
+
+canvas.addEventListener("mousedown", iniciarDesenho);
+canvas.addEventListener("mousemove", desenhar);
+canvas.addEventListener("mouseup", pararDesenho);
+canvas.addEventListener("mouseleave", pararDesenho);
+
+canvas.addEventListener("touchstart", iniciarDesenho, {passive:false});
+canvas.addEventListener("touchmove", desenhar, {passive:false});
+canvas.addEventListener("touchend", pararDesenho, {passive:false});
+
+function limparAssinatura(){
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+}
+
+function salvarServico(){
+
+  const assinatura = canvas.toDataURL("image/png");
+
+  const servico = {
+
+    data:document.getElementById("data").value,
+
+    cliente:document.getElementById("cliente").value,
+
+    cpf:document.getElementById("cpf").value,
+
+    telefone:document.getElementById("telefone").value,
+
+    endereco:document.getElementById("endereco").value,
+
+    tipo:document.getElementById("tipo").value,
+
+    descricao:document.getElementById("descricao").value,
+
+    observacoes:document.getElementById("observacoes").value,
+
+    assinatura:assinatura
+
+  };
+
+  let servicos =
+    JSON.parse(localStorage.getItem("jw_servicos") || "[]");
+
+  servicos.push(servico);
+
+  localStorage.setItem(
+    "jw_servicos",
+    JSON.stringify(servicos)
+  );
+
+  document.getElementById("mensagem").style.display = "block";
+
+  setTimeout(function(){
+
+    document.getElementById("mensagem").style.display = "none";
+
+  },3000);
+
+}
+
+const hoje = new Date();
+
+const ano = hoje.getFullYear();
+const mes = String(hoje.getMonth()+1).padStart(2,"0");
+const dia = String(hoje.getDate()).padStart(2,"0");
+
+document.getElementById("data").value =
+  `${ano}-${mes}-${dia}`;
+
+</script>
+
 </body>
-</html>
+  </html>
